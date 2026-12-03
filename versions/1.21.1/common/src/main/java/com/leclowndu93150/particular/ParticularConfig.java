@@ -92,6 +92,7 @@ public class ParticularConfig {
 		public final ModConfigSpec.BooleanValue campfireEmbers;
 		public final ModConfigSpec.BooleanValue furnaceEmbers;
 		public final ModConfigSpec.DoubleValue emberAmount;
+		public final ModConfigSpec.ConfigValue<List<? extends String>> emberBlocks;
 		public final ModConfigSpec.IntValue rainbowDuration;
 		public final ModConfigSpec.DoubleValue rainbowChance;
 		public final ModConfigSpec.DoubleValue rainbowOpacity;
@@ -279,6 +280,8 @@ public class ParticularConfig {
 					.define("furnaceEmbers", true);
 			emberAmount = builder.comment("Multiplier for the number of embers")
 					.defineInRange("emberAmount", 1.0, 0.0, 3.0);
+			emberBlocks = builder.comment("Extra blocks that give off embers like a campfire. Use a block id or a #tag. Blocks with a lit state only give off embers while lit. Example: \"tfc:firepit\", \"#mymod:forges\"")
+					.defineList("emberBlocks", List.<String>of(), entry -> entry instanceof String);
 			builder.pop();
 
 			builder.push("rainbowSettings");

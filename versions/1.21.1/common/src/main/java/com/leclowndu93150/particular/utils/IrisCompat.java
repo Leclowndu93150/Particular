@@ -12,4 +12,11 @@ public class IrisCompat {
         return false;
     }
 
+    public static boolean isShaderPackInUse() {
+        if (Services.PLATFORM.isModLoaded("iris")) {
+            return IrisApi.getInstance().isShaderPackInUse();
+        }
+        return false;
+    }
+
 }

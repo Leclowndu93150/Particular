@@ -41,7 +41,7 @@ public abstract class InjectClientLevelAnimateTick {
 		Block block = state.getBlock();
 
 		AmbientMotes.onAnimateTick(world, pos, state, random);
-		Embers.onAnimateTick(pos, state, random);
+		Embers.onAnimateTick(world, pos, state, random);
 
 		if (ParticularConfig.fireflies()) {
 			double val = random.nextDouble();

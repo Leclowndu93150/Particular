@@ -23,7 +23,9 @@ public class InjectLevelRenderer
 {
 	@Inject(
 		method = "renderSky",
-		at = @At("TAIL"))
+		at = @At(
+			value = "INVOKE",
+			target = "Lcom/mojang/blaze3d/systems/RenderSystem;blendFuncSeparate(Lcom/mojang/blaze3d/platform/GlStateManager$SourceFactor;Lcom/mojang/blaze3d/platform/GlStateManager$DestFactor;Lcom/mojang/blaze3d/platform/GlStateManager$SourceFactor;Lcom/mojang/blaze3d/platform/GlStateManager$DestFactor;)V"))
 	private void renderRainbow(PoseStack poseStack, Matrix4f projectionMatrix, float partialTick, Camera camera, boolean isFoggy, Runnable skyFogSetup, CallbackInfo ci)
 	{
 		Rainbow.render(poseStack.last().pose(), partialTick, camera, isFoggy);
