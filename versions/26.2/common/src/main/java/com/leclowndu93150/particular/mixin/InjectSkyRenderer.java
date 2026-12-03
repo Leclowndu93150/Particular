@@ -19,7 +19,7 @@ public class InjectSkyRenderer
 
 	@Inject(
 		method = "renderSunMoonAndStars",
-		at = @At("TAIL"))
+		at = @At("HEAD"))
 	private void renderRainbow(CallbackInfo ci)
 	{
 		Rainbow.render(renderTarget);

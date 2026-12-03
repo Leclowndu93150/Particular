@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.leclowndu93150"
-version = "1.6.1"
+version = "1.6.2"
 
 prism {
     curseMaven()
@@ -29,7 +29,10 @@ prism {
         changelogFile = "versions/1.20.1/CHANGELOG.md"
 
         common {
+            compileOnly("curse.maven:irisshaders-455508:6258195")
             compileOnly("curse.maven:terrafirmacraft-302973:8242625")
+            compileOnly("curse.maven:cold-sweat-506194:9391559")
+            compileOnly("curse.maven:tough-as-nails-246391:5815863")
             modImplementation("curse.maven:forge-config-api-port-547434:7260491")
             compileOnly("io.github.llamalad7:mixinextras-common:0.4.1")
             annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1")
@@ -53,6 +56,7 @@ prism {
                 requires("fabric-api")
                 requires("forge-config-api-port")
                 optional("modmenu")
+                optional("tough-as-nails")
                 curseforge { optional("irisshaders") }
                 modrinth { optional("iris") }
             }
@@ -71,6 +75,8 @@ prism {
 
             publishingDependencies {
                 optional("terrafirmacraft")
+                optional("cold-sweat")
+                optional("tough-as-nails")
             }
         }
     }
@@ -84,6 +90,8 @@ prism {
             compileOnly("curse.maven:irisshaders-455508:6213635")
             compileOnly("fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:21.1.6")
             compileOnly("curse.maven:terrafirmacraft-302973:8249859")
+            compileOnly("curse.maven:cold-sweat-506194:9391557")
+            compileOnly("curse.maven:tough-as-nails-246391:5833252")
         }
 
         fabric {
@@ -109,6 +117,7 @@ prism {
                 curseforge { optional("irisshaders") }
                 modrinth { optional("iris") }
                 optional("sable")
+                optional("tough-as-nails")
             }
         }
 
@@ -137,6 +146,8 @@ prism {
                 optional("create-aeronautics")
                 optional("create")
                 optional("terrafirmacraft")
+                optional("cold-sweat")
+                optional("tough-as-nails")
             }
         }
     }
@@ -149,6 +160,7 @@ prism {
             compileOnly("curse.maven:irisshaders-455508:7867943")
             compileOnly("fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:26.1.4")
             compileOnly("curse.maven:baguettelib-1264423:8010963")
+            compileOnly("maven.modrinth:tough-as-nails:VkY8qAjg")
         }
 
         fabric {
@@ -173,6 +185,7 @@ prism {
                 requires("forge-config-api-port")
                 requires("baguettelib")
                 optional("modmenu")
+                optional("tough-as-nails")
                 curseforge { optional("irisshaders") }
                 modrinth { optional("iris") }
             }
@@ -190,6 +203,7 @@ prism {
 
             publishingDependencies {
                 requires("baguettelib")
+                optional("tough-as-nails")
                 curseforge { optional("irisshaders") }
                 modrinth { optional("iris") }
             }
@@ -203,6 +217,8 @@ prism {
             compileOnly("curse.maven:irisshaders-455508:8261499")
             compileOnly("fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:26.1.4")
             compileOnly("curse.maven:baguettelib-1264423:8010963")
+            compileOnly("maven.modrinth:tough-as-nails:UEvvcLc2")
+            compileOnly("curse.maven:cold-sweat-506194:9391554")
         }
 
         fabric {
@@ -225,6 +241,7 @@ prism {
                 requires("forge-config-api-port")
                 requires("baguettelib")
                 optional("modmenu")
+                optional("tough-as-nails")
             }
         }
 
@@ -238,6 +255,8 @@ prism {
 
             publishingDependencies {
                 requires("baguettelib")
+                optional("cold-sweat")
+                optional("tough-as-nails")
             }
         }
     }
@@ -249,6 +268,7 @@ prism {
             compileOnly("curse.maven:irisshaders-455508:8888283")
             compileOnly("fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:26.3.1")
             compileOnly("curse.maven:baguettelib-1264423:8942777")
+            compileOnly("maven.modrinth:tough-as-nails:WCCjyzuT")
         }
 
         fabric {
@@ -271,6 +291,7 @@ prism {
                 requires("forge-config-api-port")
                 requires("baguettelib")
                 optional("modmenu")
+                optional("tough-as-nails")
             }
         }
 
@@ -284,6 +305,7 @@ prism {
 
             publishingDependencies {
                 requires("baguettelib")
+                optional("tough-as-nails")
             }
         }
     }

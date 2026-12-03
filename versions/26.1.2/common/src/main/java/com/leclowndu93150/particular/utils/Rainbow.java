@@ -1,6 +1,19 @@
 package com.leclowndu93150.particular.utils;
 
+import com.leclowndu93150.particular.Constants;
 import com.leclowndu93150.particular.ParticularConfig;
+import com.leclowndu93150.particular.platform.Services;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
@@ -8,14 +21,24 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 public class Rainbow {
+    private static final Identifier WHITE_TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/misc/white.png");
+    private static final RenderPipeline PIPELINE = pipeline("pipeline/rainbow", BlendFunction.TRANSLUCENT);
+    private static final RenderPipeline SHADER_PIPELINE = pipeline("pipeline/rainbow_shader", BlendFunction.ADDITIVE);
     private static final float RAIN_THRESHOLD = 0.5f;
     private static final int FADE_IN_TICKS = 200;
     private static final int FADE_OUT_TICKS = 400;
@@ -35,6 +58,7 @@ public class Rainbow {
     private static final float GLOW_RATIO = 0.22f;
     private static final float DARK_RATIO = 0.18f;
     private static final float LUMINOSITY = 0.2f;
+    private static final float SHADER_INTENSITY = 0.7f;
     private static final float HORIZON_FADE = 0.12f;
     private static final float HORIZON_DEPTH = 0.1f;
     private static final float ANCHOR_DISTANCE = 1800f;
@@ -62,6 +86,26 @@ public class Rainbow {
             SEGMENT_COS[i] = Mth.cos(i * Mth.TWO_PI / SEGMENTS);
             SEGMENT_SIN[i] = Mth.sin(i * Mth.TWO_PI / SEGMENTS);
         }
+
+        if (Services.PLATFORM.isModLoaded("iris")) {
+            IrisCompat.assignSkyPipeline(PIPELINE);
+            IrisCompat.assignSkyPipeline(SHADER_PIPELINE);
+        }
+    }
+
+    private static RenderPipeline pipeline(String location, BlendFunction blend) {
+        return RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, location))
+                .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+                .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+                .withSampler("Sampler0")
+                .withVertexShader("core/position_tex_color")
+                .withFragmentShader("core/position_tex_color")
+                .withColorTargetState(new ColorTargetState(blend))
+                .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+                .withCull(false)
+                .build();
     }
 
     private static boolean wasRaining;
@@ -135,31 +179,54 @@ public class Rainbow {
         if (strength <= 0.01f) return;
 
         Vec3 offset = origin.subtract(mc.gameRenderer.getMainCamera().position());
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        boolean additive = IrisCompat.isShaderPackInUse();
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         Bow bow = new Bow(buffer, axisX, axisY, -axisY, axisX,
-                (float) offset.x, (float) offset.y, (float) offset.z);
+                (float) offset.x, (float) offset.y, (float) offset.z, additive);
 
-        float darkMiddle = (PRIMARY_OUTER + SECONDARY_INNER) * 0.5f;
-        float dark = strength * DARK_RATIO;
-        bow.ring(PRIMARY_OUTER, darkMiddle, BLACK, 0f, BLACK, dark);
-        bow.ring(darkMiddle, SECONDARY_INNER, BLACK, dark, BLACK, 0f);
+        if (!additive) {
+            float darkMiddle = (PRIMARY_OUTER + SECONDARY_INNER) * 0.5f;
+            float dark = strength * DARK_RATIO;
+            bow.ring(PRIMARY_OUTER, darkMiddle, BLACK, 0f, BLACK, dark);
+            bow.ring(darkMiddle, SECONDARY_INNER, BLACK, dark, BLACK, 0f);
 
-        float glow = strength * GLOW_RATIO;
-        for (int i = 0; i < GLOW_RINGS; i++) {
-            float from = (float) i / GLOW_RINGS;
-            float to = (float) (i + 1) / GLOW_RINGS;
-            bow.ring(Mth.lerp(from, GLOW_START, PRIMARY_INNER), Mth.lerp(to, GLOW_START, PRIMARY_INNER),
-                    WHITE, glow * smoothstep(from), WHITE, glow * smoothstep(to));
+            float glow = strength * GLOW_RATIO;
+            for (int i = 0; i < GLOW_RINGS; i++) {
+                float from = (float) i / GLOW_RINGS;
+                float to = (float) (i + 1) / GLOW_RINGS;
+                bow.ring(Mth.lerp(from, GLOW_START, PRIMARY_INNER), Mth.lerp(to, GLOW_START, PRIMARY_INNER),
+                        WHITE, glow * smoothstep(from), WHITE, glow * smoothstep(to));
+            }
+            bow.ring(PRIMARY_INNER, GLOW_END, WHITE, glow, WHITE, 0f);
         }
-        bow.ring(PRIMARY_INNER, GLOW_END, WHITE, glow, WHITE, 0f);
 
-        spectrumBand(bow, PRIMARY_INNER, PRIMARY_OUTER, PRIMARY_RINGS, strength, false);
-        spectrumBand(bow, SECONDARY_INNER, SECONDARY_OUTER, SECONDARY_RINGS, strength * SECONDARY_RATIO, true);
+        float luminosity = additive ? 0f : LUMINOSITY;
+        spectrumBand(bow, PRIMARY_INNER, PRIMARY_OUTER, PRIMARY_RINGS, strength, false, luminosity);
+        spectrumBand(bow, SECONDARY_INNER, SECONDARY_OUTER, SECONDARY_RINGS, strength * SECONDARY_RATIO, true, luminosity);
 
         MeshData mesh = buffer.build();
         if (mesh == null) return;
 
-        RenderTypes.debugQuads().draw(mesh);
+        try (mesh) {
+            GpuBufferSlice transforms = RenderSystem.getDynamicUniforms()
+                    .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1f, 1f, 1f, 1f), new Vector3f(), new Matrix4f());
+            GpuBuffer vertices = PIPELINE.getVertexFormat().uploadImmediateVertexBuffer(mesh.vertexBuffer());
+            int indexCount = mesh.drawState().indexCount();
+            RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+            RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
+            AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(WHITE_TEXTURE);
+
+            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Rainbow",
+                    target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                pass.setPipeline(additive ? SHADER_PIPELINE : PIPELINE);
+                RenderSystem.bindDefaultUniforms(pass);
+                pass.setUniform("DynamicTransforms", transforms);
+                pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
+                pass.setVertexBuffer(0, vertices);
+                pass.setIndexBuffer(indices.getBuffer(indexCount), indices.type());
+                pass.drawIndexed(0, 0, indexCount, 1);
+            }
+        }
     }
 
     private static float sunElevation(ClientLevel level, BlockPos pos) {
@@ -172,7 +239,7 @@ public class Rainbow {
         return -Mth.sin(sunAngle) >= 0f ? 1f : -1f;
     }
 
-    private static void spectrumBand(Bow bow, float inner, float outer, int rings, float strength, boolean reversed) {
+    private static void spectrumBand(Bow bow, float inner, float outer, int rings, float strength, boolean reversed, float luminosity) {
         float[] fromColour = new float[3];
         float[] toColour = new float[3];
         for (int i = 0; i < rings; i++) {
@@ -180,14 +247,14 @@ public class Rainbow {
             float to = (float) (i + 1) / rings;
             float fromSpectrum = reversed ? 1f - from : from;
             float toSpectrum = reversed ? 1f - to : to;
-            spectrum(fromSpectrum, fromColour);
-            spectrum(toSpectrum, toColour);
+            spectrum(fromSpectrum, fromColour, luminosity);
+            spectrum(toSpectrum, toColour, luminosity);
             bow.ring(Mth.lerp(from, inner, outer), Mth.lerp(to, inner, outer),
                     fromColour, strength * envelope(fromSpectrum), toColour, strength * envelope(toSpectrum));
         }
     }
 
-    private static void spectrum(float position, float[] colour) {
+    private static void spectrum(float position, float[] colour, float luminosity) {
         int index = 0;
         while (index < SPECTRUM_STOPS.length - 2 && position > SPECTRUM_STOPS[index + 1]) {
             index++;
@@ -196,7 +263,7 @@ public class Rainbow {
         float blend = Mth.clamp((position - SPECTRUM_STOPS[index]) / (SPECTRUM_STOPS[index + 1] - SPECTRUM_STOPS[index]), 0f, 1f);
         for (int channel = 0; channel < 3; channel++) {
             float pure = Mth.lerp(blend, SPECTRUM[index][channel], SPECTRUM[index + 1][channel]);
-            colour[channel] = pure * (1f - LUMINOSITY) + LUMINOSITY;
+            colour[channel] = pure * (1f - luminosity) + luminosity;
         }
     }
 
@@ -210,7 +277,7 @@ public class Rainbow {
     }
 
     private record Bow(BufferBuilder buffer, float axisX, float axisY, float upX, float upY,
-                       float offsetX, float offsetY, float offsetZ) {
+                       float offsetX, float offsetY, float offsetZ, boolean additive) {
         void ring(float innerDegrees, float outerDegrees, float[] innerColour, float innerAlpha, float[] outerColour, float outerAlpha) {
             float innerAlong = Mth.cos(innerDegrees * Mth.DEG_TO_RAD);
             float innerOut = Mth.sin(innerDegrees * Mth.DEG_TO_RAD);
@@ -241,8 +308,14 @@ public class Rainbow {
             float z = offsetZ + SEGMENT_SIN[segment] * out * scale;
             float toSphere = RENDER_RADIUS / Mth.sqrt(x * x + y * y + z * z);
             float steepness = y * toSphere / RENDER_RADIUS;
-            buffer.addVertex(x * toSphere, y * toSphere, z * toSphere)
-                    .setColor(colour[0], colour[1], colour[2], alpha * Mth.clamp((steepness + HORIZON_DEPTH) / HORIZON_FADE, 0f, 1f));
+            float faded = alpha * Mth.clamp((steepness + HORIZON_DEPTH) / HORIZON_FADE, 0f, 1f);
+            buffer.addVertex(x * toSphere, y * toSphere, z * toSphere).setUv(0.5f, 0.5f);
+            if (additive) {
+                float light = faded * SHADER_INTENSITY;
+                buffer.setColor(colour[0] * light, colour[1] * light, colour[2] * light, 1f);
+            } else {
+                buffer.setColor(colour[0], colour[1], colour[2], faded);
+            }
         }
     }
 }

@@ -8,12 +8,25 @@ import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class Embers {
     private static final double RANGE_SQ = 32.0 * 32.0;
@@ -21,10 +34,15 @@ public class Embers {
     private static final int FURNACE_STAGGER = 20;
     private static final float FURNACE_GRAVITY = 0.35f;
 
-    public static void onAnimateTick(BlockPos pos, BlockState state, RandomSource random) {
+    private static List<? extends String> parsedFrom;
+    private static Set<Block> emberBlocks = Set.of();
+    private static List<TagKey<Block>> emberTags = List.of();
+
+    public static void onAnimateTick(Level level, BlockPos pos, BlockState state, RandomSource random) {
         Block block = state.getBlock();
         boolean campfire = block instanceof CampfireBlock;
-        if (!campfire && !(block instanceof AbstractFurnaceBlock)) return;
+        boolean furnace = block instanceof AbstractFurnaceBlock;
+        if (!campfire && !furnace && !isEmberBlock(state)) return;
         if (!ParticularConfig.embers()) return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -55,6 +73,11 @@ public class Embers {
             return;
         }
 
+        if (!furnace) {
+            blockEmbers(mc, level, pos, state, random, amount);
+            return;
+        }
+
         if (!ParticularConfig.COMMON.furnaceEmbers.get() || !state.getValue(AbstractFurnaceBlock.LIT)) return;
 
         Direction facing = state.getValue(AbstractFurnaceBlock.FACING);
@@ -74,6 +97,60 @@ public class Embers {
                 ember.configure(false, random.nextInt(FURNACE_STAGGER), FURNACE_GRAVITY, 16 + random.nextInt(16));
             }
         }
+    }
+
+    private static void blockEmbers(Minecraft mc, Level level, BlockPos pos, BlockState state, RandomSource random, double amount) {
+        if (isUnlit(state)) return;
+
+        VoxelShape shape = state.getShape(level, pos);
+        double top = shape.isEmpty() ? 1.0 : shape.max(Direction.Axis.Y);
+        int count = count(random, (3 + random.nextInt(4)) * amount);
+        for (int i = 0; i < count; i++) {
+            EmberParticle ember = spawn(mc,
+                    pos.getX() + 0.25 + random.nextDouble() * 0.5,
+                    pos.getY() + top - 0.05 + random.nextDouble() * 0.2,
+                    pos.getZ() + 0.25 + random.nextDouble() * 0.5,
+                    random.nextDouble() * 0.02 - 0.01,
+                    0.03 + random.nextDouble() * 0.04,
+                    random.nextDouble() * 0.02 - 0.01);
+            if (ember != null) {
+                ember.configure(false, random.nextInt(CAMPFIRE_STAGGER), 0f, 30 + random.nextInt(30));
+            }
+        }
+    }
+
+    private static boolean isUnlit(BlockState state) {
+        Property<?> lit = state.getBlock().getStateDefinition().getProperty("lit");
+        return lit instanceof BooleanProperty property && !state.getValue(property);
+    }
+
+    private static boolean isEmberBlock(BlockState state) {
+        List<? extends String> entries = ParticularConfig.COMMON.emberBlocks.get();
+        if (entries != parsedFrom) {
+            Set<Block> blocks = new HashSet<>();
+            List<TagKey<Block>> tags = new ArrayList<>();
+            for (String entry : entries) {
+                String trimmed = entry.trim();
+                boolean tag = trimmed.startsWith("#");
+                ResourceLocation id = ResourceLocation.tryParse(tag ? trimmed.substring(1) : trimmed);
+                if (id == null) continue;
+
+                if (tag) {
+                    tags.add(TagKey.create(Registries.BLOCK, id));
+                } else {
+                    BuiltInRegistries.BLOCK.getOptional(id).ifPresent(blocks::add);
+                }
+            }
+            emberBlocks = blocks;
+            emberTags = tags;
+            parsedFrom = entries;
+        }
+
+        if (emberBlocks.contains(state.getBlock())) return true;
+        for (TagKey<Block> tag : emberTags) {
+            if (state.is(tag)) return true;
+        }
+        return false;
     }
 
     private static int count(RandomSource random, double amount) {

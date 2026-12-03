@@ -46,7 +46,7 @@ public class ColdBreath {
             if (!breathes(living)) continue;
 
             BlockPos pos = BlockPos.containing(living.getEyePosition());
-            if (!level.getBiome(pos).value().coldEnoughToSnow(pos, level.getSeaLevel())) continue;
+            if (!TemperatureCompat.isCold(level, living, pos)) continue;
 
             exhale(level, living);
         }

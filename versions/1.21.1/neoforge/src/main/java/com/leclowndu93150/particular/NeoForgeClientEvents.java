@@ -9,6 +9,7 @@ import com.leclowndu93150.particular.particles.splashes.WaterSplashEmitterPartic
 import com.leclowndu93150.particular.particles.splashes.WaterSplashFoamParticle;
 import com.leclowndu93150.particular.particles.splashes.WaterSplashParticle;
 import com.leclowndu93150.particular.particles.splashes.WaterSplashRingParticle;
+import com.leclowndu93150.particular.utils.Rainbow;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,6 +23,7 @@ import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -107,6 +109,12 @@ public class NeoForgeClientEvents {
                 cascadeCleanupTicks = 0;
                 CommonClass.cleanupInvalidCascades(world);
             }
+        }
+
+        @SubscribeEvent
+        public static void onRenderLevelStage(RenderLevelStageEvent event) {
+            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+            Rainbow.renderAfterSky(event.getModelViewMatrix(), event.getPartialTick().getGameTimeDeltaPartialTick(false), event.getCamera());
         }
 
         @SubscribeEvent
