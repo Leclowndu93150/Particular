@@ -17,6 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -67,7 +68,7 @@ public class Tumbleweeds {
         float red = 1f;
         float green = 1f;
         float blue = 1f;
-        if (plant.is(BlockTags.SWORD_EFFICIENT) && !plant.is(BlockTags.CROPS)) {
+        if (plant.getBlock() instanceof VegetationBlock && !plant.is(BlockTags.CROPS)) {
             BlockTintSource tintSource = mc.getBlockColors().getTintSource(plant, 0);
             if (tintSource != null) {
                 int tint = tintSource.colorAsTerrainParticle(plant, level, pos);

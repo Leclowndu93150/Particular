@@ -30,7 +30,6 @@ public class ParticularConfig {
 		public final ForgeConfigSpec.BooleanValue embers;
 		public final ForgeConfigSpec.BooleanValue tumbleweeds;
 		public final ForgeConfigSpec.BooleanValue rainbows;
-		public final ForgeConfigSpec.BooleanValue updateNotice;
 		public final ForgeConfigSpec.BooleanValue waterfallSpray;
 		public final ForgeConfigSpec.BooleanValue fireflies;
 		public final ForgeConfigSpec.BooleanValue fallingLeaves;
@@ -95,6 +94,7 @@ public class ParticularConfig {
 		public final ForgeConfigSpec.IntValue rainbowDuration;
 		public final ForgeConfigSpec.DoubleValue rainbowChance;
 		public final ForgeConfigSpec.DoubleValue rainbowOpacity;
+		public final ForgeConfigSpec.BooleanValue rainbowsWithShaders;
 		public final ForgeConfigSpec.DoubleValue tumbleweedFrequency;
 		public final ForgeConfigSpec.DoubleValue tumbleweedStormBoost;
 		public final ForgeConfigSpec.BooleanValue tumbleweedStormsOnly;
@@ -141,7 +141,6 @@ public class ParticularConfig {
 			embers = builder.comment("Enable glowing embers rising from campfires and spitting from lit furnaces").define("embers", true);
 			tumbleweeds = builder.comment("Enable bushes tumbling across dry sandy biomes").define("tumbleweeds", true);
 			rainbows = builder.comment("Enable a rainbow in the sky after it stops raining during the day").define("rainbows", true);
-			updateNotice = builder.comment("Show a one-time chat message listing the effects added by an update when you open a world that existed before it").define("updateNotice", true);
 			waterfallSpray = builder.comment("Enable waterfall spray particles").define("waterfallSpray", true);
 			fireflies = builder.comment("Enable firefly particles").define("fireflies", true);
 			fallingLeaves = builder.comment("Enable falling leaves particles").define("fallingLeaves", true);
@@ -278,7 +277,7 @@ public class ParticularConfig {
 					.define("furnaceEmbers", true);
 			emberAmount = builder.comment("Multiplier for the number of embers")
 					.defineInRange("emberAmount", 1.0, 0.0, 3.0);
-			emberBlocks = builder.comment("Extra blocks that give off embers like a campfire. Use a block id or a #tag. Blocks with a lit state only give off embers while lit. Example: \"tfc:firepit\", \"#mymod:forges\"")
+			emberBlocks = builder.comment("Extra blocks that give off embers like a campfire. Use a block id or a #tag. Blocks with a lit state only give off embers while lit. Blocks that face sideways spit their embers out of the front like a furnace. Example: \"tfc:firepit\", \"#mymod:forges\"")
 					.defineList("emberBlocks", List.<String>of(), entry -> entry instanceof String);
 			builder.pop();
 
@@ -289,6 +288,8 @@ public class ParticularConfig {
 					.defineInRange("rainbowChance", 1.0, 0.0, 1.0);
 			rainbowOpacity = builder.comment("Opacity of the rainbow")
 					.defineInRange("rainbowOpacity", 0.55, 0.0, 1.0);
+			rainbowsWithShaders = builder.comment("Show rainbows while a shader pack is on. Some shader packs draw their own rainbow or hide this one")
+					.define("rainbowsWithShaders", false);
 			builder.pop();
 
 			builder.push("tumbleweedSettings");

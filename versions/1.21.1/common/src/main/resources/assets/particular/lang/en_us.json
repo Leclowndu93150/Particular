@@ -80,8 +80,6 @@
 
   "particular.configuration.rainbows": "Rainbows",
   "particular.configuration.rainbows.tooltip": "A rainbow appears in the sky after it stops raining during the day",
-  "particular.configuration.updateNotice": "Update Notice",
-  "particular.configuration.updateNotice.tooltip": "Show a one-time chat message listing the effects added by an update when you open a world that existed before it",
 
   "particular.configuration.screenShake": "Screen Shake",
   "particular.configuration.screenShake.tooltip": "Shake the camera for loud nearby sounds such as explosions and Warden roars",
@@ -203,7 +201,7 @@
   "particular.configuration.emberAmount": "Ember Amount",
   "particular.configuration.emberAmount.tooltip": "Multiplier for the number of embers\n\nRange: 0.0 to 3.0",
   "particular.configuration.emberBlocks": "Ember Blocks",
-  "particular.configuration.emberBlocks.tooltip": "Extra blocks that give off embers like a campfire\n\nUse a block id or a #tag\nBlocks with a lit state only give off embers while lit\nExample: tfc:firepit, #mymod:forges",
+  "particular.configuration.emberBlocks.tooltip": "Extra blocks that give off embers like a campfire\n\nUse a block id or a #tag\nBlocks with a lit state only give off embers while lit\nBlocks that face sideways spit their embers out of the front like a furnace\nExample: tfc:firepit, #mymod:forges",
 
   "particular.configuration.rainbowSettings": "Rainbow Settings",
   "particular.configuration.rainbowSettings.tooltip": "Configure how often rainbows appear, how long they last and how strong they are",
@@ -216,6 +214,9 @@
 
   "particular.configuration.rainbowOpacity": "Opacity",
   "particular.configuration.rainbowOpacity.tooltip": "Opacity of the rainbow\n\nRange: 0.0 to 1.0",
+
+  "particular.configuration.rainbowsWithShaders": "Show With Shaders",
+  "particular.configuration.rainbowsWithShaders.tooltip": "Show rainbows while a shader pack is on\n\nOff by default because some shader packs draw their own rainbow or hide this one",
 
   "particular.configuration.tumbleweedSettings": "Tumbling Bush Settings",
   "particular.configuration.tumbleweedSettings.tooltip": "Configure where, how often and how tumbling bushes move",
@@ -320,6 +321,5 @@
   "particular.configuration.waterCuboidColor.tooltip": "Fallback RGB color for cuboid waterfall spray when biome tinting is disabled\n\n0xFFFFFF = white\nRange: 0x000000 to 0xFFFFFF",
 
   "particular.configuration.lavaCuboidColor": "Lava Cuboid Color",
-  "particular.configuration.lavaCuboidColor.tooltip": "RGB color for cuboid lava droplets\n\n0xFF681F = orange lava\nRange: 0x000000 to 0xFFFFFF",
-  "particular.notice.1_6_0": "[Particular] 1.6.0 adds new effects: leaf snow, cold breath, footstep dust, pollen, spores, embers, tumbling bushes, rainbows, cascade mist and screen shake. If you see one of these twice, another mod or resource pack adds it too, and you can turn ours off in the Particular config. This message won't show again in this world."
+  "particular.configuration.lavaCuboidColor.tooltip": "RGB color for cuboid lava droplets\n\n0xFF681F = orange lava\nRange: 0x000000 to 0xFFFFFF"
 }

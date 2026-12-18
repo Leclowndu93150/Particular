@@ -45,7 +45,6 @@ public class ParticularConfig {
 		public final ModConfigSpec.BooleanValue embers;
 		public final ModConfigSpec.BooleanValue tumbleweeds;
 		public final ModConfigSpec.BooleanValue rainbows;
-		public final ModConfigSpec.BooleanValue updateNotice;
 
 		public final ModConfigSpec.IntValue fireflyStartTime;
 		public final ModConfigSpec.IntValue fireflyEndTime;
@@ -96,6 +95,7 @@ public class ParticularConfig {
 		public final ModConfigSpec.IntValue rainbowDuration;
 		public final ModConfigSpec.DoubleValue rainbowChance;
 		public final ModConfigSpec.DoubleValue rainbowOpacity;
+		public final ModConfigSpec.BooleanValue rainbowsWithShaders;
 		public final ModConfigSpec.DoubleValue tumbleweedFrequency;
 		public final ModConfigSpec.DoubleValue tumbleweedStormBoost;
 		public final ModConfigSpec.BooleanValue tumbleweedStormsOnly;
@@ -156,7 +156,6 @@ public class ParticularConfig {
 			embers = builder.comment("Enable glowing embers rising from campfires and spitting from lit furnaces").define("embers", true);
 			tumbleweeds = builder.comment("Enable bushes tumbling across dry sandy biomes").define("tumbleweeds", true);
 			rainbows = builder.comment("Enable a rainbow in the sky after it stops raining during the day").define("rainbows", true);
-			updateNotice = builder.comment("Show a one-time chat message listing the effects added by an update when you open a world that existed before it").define("updateNotice", true);
 			builder.pop();
 
 			builder.comment("Advanced Particle Settings").push("advancedSettings");
@@ -280,7 +279,7 @@ public class ParticularConfig {
 					.define("furnaceEmbers", true);
 			emberAmount = builder.comment("Multiplier for the number of embers")
 					.defineInRange("emberAmount", 1.0, 0.0, 3.0);
-			emberBlocks = builder.comment("Extra blocks that give off embers like a campfire. Use a block id or a #tag. Blocks with a lit state only give off embers while lit. Example: \"tfc:firepit\", \"#mymod:forges\"")
+			emberBlocks = builder.comment("Extra blocks that give off embers like a campfire. Use a block id or a #tag. Blocks with a lit state only give off embers while lit. Blocks that face sideways spit their embers out of the front like a furnace. Example: \"tfc:firepit\", \"#mymod:forges\"")
 					.defineList("emberBlocks", List.<String>of(), entry -> entry instanceof String);
 			builder.pop();
 
@@ -291,6 +290,8 @@ public class ParticularConfig {
 					.defineInRange("rainbowChance", 1.0, 0.0, 1.0);
 			rainbowOpacity = builder.comment("Opacity of the rainbow")
 					.defineInRange("rainbowOpacity", 0.55, 0.0, 1.0);
+			rainbowsWithShaders = builder.comment("Show rainbows while a shader pack is on. Some shader packs draw their own rainbow or hide this one")
+					.define("rainbowsWithShaders", false);
 			builder.pop();
 
 			builder.push("tumbleweedSettings");

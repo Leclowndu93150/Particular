@@ -1,7 +1,8 @@
 # Particular Reforged 26.2
 
-## 1.6.2
+## 1.6.3
 
-- **Temperature mods.** With Cold Sweat or Tough As Nails installed, cold breath follows that mod's temperature where the player or mob is, instead of only checking whether the biome is cold enough to snow ([#68](https://github.com/Leclowndu93150/Particular/issues/68)).
-- **Ember blocks.** New `advancedSettings.emberSettings.emberBlocks` list makes more blocks give off campfire embers. It accepts block ids and `#tags`, and blocks with a lit state only give off embers while lit ([#66](https://github.com/Leclowndu93150/Particular/issues/66)).
-- **Fix.** Rainbows now show up properly with shader packs instead of rendering dark or not at all. With a shader pack active they go through the textured sky layer that packs keep for custom skyboxes, and their light is added to the sky instead of blended over it.
+- **Ember blocks.** Blocks in `advancedSettings.emberSettings.emberBlocks` that face sideways, like furnaces, bloomeries and ovens from other mods, now spit their embers out of the front like a vanilla furnace instead of out of the top ([#66](https://github.com/Leclowndu93150/Particular/issues/66)).
+- **Fix.** Tumbling bushes take the look of the plant they spawn on again, such as grass, dry grass, ferns, flowers and dead bushes. They used to pick up leaves, vines and blocks from other mods that are not plants instead, which then rolled around as a tumbling bush ([#65](https://github.com/Leclowndu93150/Particular/issues/65)).
+- **Rainbows with shaders.** Rainbows are now hidden while a shader pack is on, since shader packs handle the sky themselves and some draw their own rainbow. Turn on `advancedSettings.rainbowSettings.rainbowsWithShaders` to show them anyway. They now come through bright and colorful with packs like Complementary and BSL, but packs like Photon and Bliss still hide them.
+- **Removed.** The chat message listing the effects added in 1.6.0 no longer shows up when you join a world, and its `updateNotice` option is gone.

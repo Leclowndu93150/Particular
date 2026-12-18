@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.leclowndu93150"
-version = "1.6.2"
+version = "1.6.3"
 
 prism {
     curseMaven()
@@ -301,6 +301,56 @@ prism {
 
             dependencies {
                 implementation("curse.maven:baguettelib-1264423:8942777")
+            }
+
+            publishingDependencies {
+                requires("baguettelib")
+                optional("tough-as-nails")
+            }
+        }
+    }
+
+    version("26.4") {
+        minecraftVersions("26.4", "26.4.1")
+        changelogFile = "versions/26.4/CHANGELOG.md"
+
+        common {
+            compileOnly("curse.maven:irisshaders-455508:10180780")
+            compileOnly("fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:26.4.2")
+            compileOnly("curse.maven:baguettelib-1264423:10300907")
+            compileOnly("maven.modrinth:tough-as-nails:UAPEHfDQ")
+        }
+
+        fabric {
+            loaderVersion = "0.20.1"
+            fabricApi("0.169.4+26.4")
+
+            dependencies {
+                implementation("com.electronwill.night-config:core:3.8.3")
+                implementation("com.electronwill.night-config:toml:3.8.3")
+                implementation("com.electronwill.night-config:json:3.8.3")
+                implementation("com.electronwill.night-config:hocon:3.8.3")
+                implementation("com.electronwill.night-config:yaml:3.8.3")
+                modImplementation("curse.maven:baguettelib-1264423:10300904")
+                implementation("curse.maven:forge-config-api-port-547434:10245114")
+                implementation("com.terraformersmc:modmenu:22.0.0-rc.1")
+            }
+
+            publishingDependencies {
+                requires("fabric-api")
+                requires("forge-config-api-port")
+                requires("baguettelib")
+                optional("modmenu")
+                optional("tough-as-nails")
+            }
+        }
+
+        neoforge {
+            loaderVersion = "26.4.0.31-beta"
+            loaderVersionRange = "[4,)"
+
+            dependencies {
+                implementation("curse.maven:baguettelib-1264423:10300907")
             }
 
             publishingDependencies {

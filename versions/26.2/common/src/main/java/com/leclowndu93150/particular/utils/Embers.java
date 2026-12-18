@@ -80,7 +80,10 @@ public class Embers {
 
         if (!ParticularConfig.COMMON.furnaceEmbers.get() || !state.getValue(AbstractFurnaceBlock.LIT)) return;
 
-        Direction facing = state.getValue(AbstractFurnaceBlock.FACING);
+        frontEmbers(mc, pos, state.getValue(AbstractFurnaceBlock.FACING), random, amount);
+    }
+
+    private static void frontEmbers(Minecraft mc, BlockPos pos, Direction facing, RandomSource random, double amount) {
         Direction side = facing.getClockWise();
         int count = count(random, (1 + random.nextInt(3)) * amount);
         for (int i = 0; i < count; i++) {
@@ -102,6 +105,12 @@ public class Embers {
     private static void blockEmbers(Minecraft mc, Level level, BlockPos pos, BlockState state, RandomSource random, double amount) {
         if (isUnlit(state)) return;
 
+        Direction facing = horizontalFacing(state);
+        if (facing != null) {
+            frontEmbers(mc, pos, facing, random, amount);
+            return;
+        }
+
         VoxelShape shape = state.getShape(level, pos);
         double top = shape.isEmpty() ? 1.0 : shape.max(Direction.Axis.Y);
         int count = count(random, (3 + random.nextInt(4)) * amount);
@@ -122,6 +131,12 @@ public class Embers {
     private static boolean isUnlit(BlockState state) {
         Property<?> lit = state.getBlock().getStateDefinition().getProperty("lit");
         return lit instanceof BooleanProperty property && !state.getValue(property);
+    }
+
+    private static Direction horizontalFacing(BlockState state) {
+        Property<?> facing = state.getBlock().getStateDefinition().getProperty("facing");
+        if (facing == null) return null;
+        return state.getValue(facing) instanceof Direction direction && direction.getAxis().isHorizontal() ? direction : null;
     }
 
     private static boolean isEmberBlock(BlockState state) {

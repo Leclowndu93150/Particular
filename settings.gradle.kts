@@ -6,17 +6,7 @@ pluginManagement {
         maven { url = uri("https://maven.fabricmc.net/") }
         maven { url = uri("https://maven.neoforged.net/releases") }
         maven { url = uri("https://repo.spongepowered.org/repository/maven-public/") }
-    }
-}
-
-buildscript {
-    configurations.classpath {
-        resolutionStrategy.eachDependency {
-            if (requested.group == "net.fabricmc" && requested.name == "fabric-loom") {
-                useVersion("1.16.1")
-                because("class-tweaker v2 support for Minecraft 26.1")
-            }
-        }
+        maven { url = uri("https://nexus.gtnewhorizons.com/repository/public/") }
     }
 }
 
@@ -53,6 +43,12 @@ prism {
     }
 
     version("26.3") {
+        common()
+        fabric()
+        neoforge()
+    }
+
+    version("26.4") {
         common()
         fabric()
         neoforge()

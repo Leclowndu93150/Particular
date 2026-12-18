@@ -14,7 +14,6 @@ import com.leclowndu93150.particular.utils.FootstepDust;
 import com.leclowndu93150.particular.utils.Rainbow;
 import com.leclowndu93150.particular.utils.ScreenShake;
 import com.leclowndu93150.particular.utils.Tumbleweeds;
-import com.leclowndu93150.particular.utils.UpdateNotice;
 import com.leclowndu93150.particular.utils.TextureCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -442,7 +441,6 @@ public class CommonClass {
 			FootstepDust.tick(clientLevel);
 			Tumbleweeds.tick(clientLevel);
 			Rainbow.tick(clientLevel);
-			UpdateNotice.tick();
 		}
 
 		RandomSource random = world.random;
@@ -593,7 +591,6 @@ public class CommonClass {
 			ScreenShake.clear();
 			TumbleweedParticle.reset();
 			Rainbow.clear();
-			UpdateNotice.reset();
 		}
 	}
 

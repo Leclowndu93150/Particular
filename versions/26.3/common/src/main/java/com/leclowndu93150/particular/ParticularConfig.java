@@ -18,7 +18,6 @@ public class ParticularConfig {
     }
 
     public static class CommonConfig {
-        // Enabled Effects
         public final ModConfigSpec.BooleanValue waterSplash;
         public final ModConfigSpec.BooleanValue lavaSplash;
         public final ModConfigSpec.BooleanValue cascades;
@@ -32,7 +31,6 @@ public class ParticularConfig {
         public final ModConfigSpec.BooleanValue embers;
         public final ModConfigSpec.BooleanValue tumbleweeds;
         public final ModConfigSpec.BooleanValue rainbows;
-        public final ModConfigSpec.BooleanValue updateNotice;
         public final ModConfigSpec.BooleanValue waterfallSpray;
         public final ModConfigSpec.BooleanValue fireflies;
         public final ModConfigSpec.BooleanValue fallingLeaves;
@@ -46,7 +44,6 @@ public class ParticularConfig {
         public final ModConfigSpec.BooleanValue cakeEatingParticles;
         public final ModConfigSpec.BooleanValue emissiveLavaDrips;
 
-        // Firefly Settings
         public final ModConfigSpec.IntValue fireflyStartTime;
         public final ModConfigSpec.IntValue fireflyEndTime;
         public final ModConfigSpec.DoubleValue fireflyMinTemp;
@@ -59,13 +56,11 @@ public class ParticularConfig {
         public final ModConfigSpec.DoubleValue fireflyTallFlowersFrequency;
         public final ModConfigSpec.DoubleValue fireflyCustomBlockFrequency;
 
-        // Falling Leaves Settings
         public final ModConfigSpec.IntValue fallingLeavesSpawnChance;
         public final ModConfigSpec.BooleanValue fallingLeavesSpawnRipples;
         public final ModConfigSpec.BooleanValue fallingLeavesLayFlatOnGround;
         public final ModConfigSpec.BooleanValue fallingLeavesLayFlatRightAngles;
 
-        // Water Splash Settings
         public final ModConfigSpec.DoubleValue waterSplashMinFallDistance;
         public final ModConfigSpec.BooleanValue waterSplashSmallDroplets;
         public final ModConfigSpec.DoubleValue waterSplashOpacity;
@@ -99,6 +94,7 @@ public class ParticularConfig {
         public final ModConfigSpec.IntValue rainbowDuration;
         public final ModConfigSpec.DoubleValue rainbowChance;
         public final ModConfigSpec.DoubleValue rainbowOpacity;
+        public final ModConfigSpec.BooleanValue rainbowsWithShaders;
         public final ModConfigSpec.DoubleValue tumbleweedFrequency;
         public final ModConfigSpec.DoubleValue tumbleweedStormBoost;
         public final ModConfigSpec.BooleanValue tumbleweedStormsOnly;
@@ -121,7 +117,6 @@ public class ParticularConfig {
         public final ModConfigSpec.ConfigValue<List<? extends String>> fireflyBiomeColors;
         public final ModConfigSpec.ConfigValue<List<? extends String>> fireflyColorPool;
 
-        // Cave Dust Settings
         public final ModConfigSpec.IntValue caveDustSpawnChance;
         public final ModConfigSpec.IntValue caveDustBaseMaxAge;
         public final ModConfigSpec.IntValue caveDustColor;
@@ -133,7 +128,6 @@ public class ParticularConfig {
         CommonConfig(ModConfigSpec.Builder builder) {
             builder.comment("Particular Mod Configuration").push("general");
 
-            // Enabled Effects Section
             builder.comment("Enable/Disable Effects").push("enabledEffects");
             waterSplash = builder.comment("Enable water splash particles").define("waterSplash", true);
             lavaSplash = builder.comment("Enable lava splash particles").define("lavaSplash", true);
@@ -148,7 +142,6 @@ public class ParticularConfig {
             embers = builder.comment("Enable glowing embers rising from campfires and spitting from lit furnaces").define("embers", true);
             tumbleweeds = builder.comment("Enable bushes tumbling across dry sandy biomes").define("tumbleweeds", true);
             rainbows = builder.comment("Enable a rainbow in the sky after it stops raining during the day").define("rainbows", true);
-            updateNotice = builder.comment("Show a one-time chat message listing the effects added by an update when you open a world that existed before it").define("updateNotice", true);
             waterfallSpray = builder.comment("Enable waterfall spray particles").define("waterfallSpray", true);
             fireflies = builder.comment("Enable firefly particles").define("fireflies", true);
             fallingLeaves = builder.comment("Enable falling leaves particles").define("fallingLeaves", true);
@@ -163,10 +156,8 @@ public class ParticularConfig {
             emissiveLavaDrips = builder.comment("Enable emissive lava drips").define("emissiveLavaDrips", true);
             builder.pop();
 
-            // Advanced Settings Section
             builder.comment("Advanced Particle Settings").push("advancedSettings");
 
-            // Firefly Settings
             builder.push("fireflySettings");
             fireflyStartTime = builder.comment("Time when fireflies start spawning").defineInRange("startTime", 12000, 0, 23999);
             fireflyEndTime = builder.comment("Time when fireflies stop spawning").defineInRange("endTime", 23000, 0, 23999);
@@ -182,7 +173,7 @@ public class ParticularConfig {
             fireflyFlowersFrequency = builder.comment("Frequency modifier for flowers").defineInRange("flowers", 1.0, 0.0, 1.0);
             fireflyTallFlowersFrequency = builder.comment("Frequency modifier for tall flowers").defineInRange("tallFlowers", 0.5, 0.0, 1.0);
             fireflyCustomBlockFrequency = builder.comment("Frequency modifier for blocks listed in fireflySpawnBlocks").defineInRange("customBlocks", 1.0/6.0, 0.0, 1.0);
-            builder.pop(); // frequency modifiers
+            builder.pop();
 
             fireflyBiomes = builder.comment("Biomes where fireflies always spawn (bypasses temperature check). Example: \"minecraft:swamp\"")
                     .defineList("biomes", List.<String>of(), entry -> entry instanceof String);
@@ -192,16 +183,15 @@ public class ParticularConfig {
                     .defineList("biomeColors", List.<String>of(), entry -> entry instanceof String);
             fireflyColorPool = builder.comment("Random RGB hex colors picked per firefly when no biomeColors entry matches. Empty = use built-in yellow/blue/red mix. Format: \"RRGGBB\".")
                     .defineList("colorPool", List.<String>of(), entry -> entry instanceof String);
-            builder.pop(); // firefly settings
+            builder.pop();
 
             builder.push("customFluidsSettings");
             customWaterFluids = builder.comment("Fluid IDs treated like vanilla water for splash, rain ripples, and waterfall spray. Example: \"tfc:river_water\"")
                     .defineList("waterLikeFluids", List.<String>of(), entry -> entry instanceof String);
             cascadeFluidPairs = builder.comment("Flowing,source fluid pairs that produce cascade waterfalls. Example: \"mymod:flowing_water,mymod:water\". TFC fluids do not produce cascades because they have no flowing variant.")
                     .defineList("cascadeFluidPairs", List.<String>of(), entry -> entry instanceof String);
-            builder.pop(); // custom fluids settings
+            builder.pop();
 
-            // Falling Leaves Settings
             builder.push("fallingLeavesSettings");
             fallingLeavesSpawnChance = builder.comment("Chance of spawning falling leaves (higher = less frequent)")
                     .defineInRange("spawnChance", 60, 1, Integer.MAX_VALUE);
@@ -211,9 +201,8 @@ public class ParticularConfig {
                     .define("layFlatOnGround", true);
             fallingLeavesLayFlatRightAngles = builder.comment("Whether falling leaves lay at right angles")
                     .define("layFlatRightAngles", false);
-            builder.pop(); // falling leaves settings
+            builder.pop();
 
-            // Water Splash Settings
             builder.push("waterSplashSettings");
             waterSplashMinFallDistance = builder.comment("Minimum fall distance (in blocks) required to trigger water splash particles")
                     .defineInRange("minFallDistance", 0.0, 0.0, 100.0);
@@ -233,9 +222,8 @@ public class ParticularConfig {
                     .defineInRange("waterCuboidColor", 0xFFFFFF, 0, 0xFFFFFF);
             lavaCuboidColor = builder.comment("Color of cuboid lava droplets (RGB hex)")
                     .defineInRange("lavaCuboidColor", 0xFF681F, 0, 0xFFFFFF);
-            builder.pop(); // water splash settings
+            builder.pop();
 
-            // Cave Dust Settings
             builder.push("cascadeSettings");
             cascadeHeightScaling = builder.comment("Whether cascades get stronger the further the water falls")
                     .define("heightScaling", true);
@@ -283,7 +271,7 @@ public class ParticularConfig {
                     .define("furnaceEmbers", true);
             emberAmount = builder.comment("Multiplier for the number of embers")
                     .defineInRange("emberAmount", 1.0, 0.0, 3.0);
-            emberBlocks = builder.comment("Extra blocks that give off embers like a campfire. Use a block id or a #tag. Blocks with a lit state only give off embers while lit. Example: \"tfc:firepit\", \"#mymod:forges\"")
+            emberBlocks = builder.comment("Extra blocks that give off embers like a campfire. Use a block id or a #tag. Blocks with a lit state only give off embers while lit. Blocks that face sideways spit their embers out of the front like a furnace. Example: \"tfc:firepit\", \"#mymod:forges\"")
                     .defineList("emberBlocks", List.<String>of(), entry -> entry instanceof String);
             builder.pop();
 
@@ -294,6 +282,8 @@ public class ParticularConfig {
                     .defineInRange("rainbowChance", 1.0, 0.0, 1.0);
             rainbowOpacity = builder.comment("Opacity of the rainbow")
                     .defineInRange("rainbowOpacity", 0.55, 0.0, 1.0);
+            rainbowsWithShaders = builder.comment("Show rainbows while a shader pack is on. Some shader packs draw their own rainbow or hide this one")
+                    .define("rainbowsWithShaders", false);
             builder.pop();
 
             builder.push("tumbleweedSettings");
@@ -374,14 +364,13 @@ public class ParticularConfig {
                                     "minecraft:dripstone_caves",
                                     "minecraft:deep_dark"),
                             entry -> entry instanceof String);
-            builder.pop(); // cave dust settings
+            builder.pop();
 
-            builder.pop(); // advanced settings
-            builder.pop(); // general
+            builder.pop();
+            builder.pop();
         }
     }
 
-    // Helper methods to access config values
     public static boolean waterSplash() { return COMMON.waterSplash.get(); }
     public static boolean lavaSplash() { return COMMON.lavaSplash.get(); }
     public static boolean cascades() { return COMMON.cascades.get(); }
@@ -408,7 +397,6 @@ public class ParticularConfig {
     public static boolean rainRipples() { return COMMON.rainRipples.get(); }
     public static boolean waterDripRipples() { return COMMON.waterDripRipples.get(); }
 
-    // Helper methods to convert biome string list to ResourceLocation list
     public static List<Identifier> getCaveDustExcludeBiomes() {
         return COMMON.caveDustExcludeBiomes.get().stream()
                 .map(Identifier::parse)

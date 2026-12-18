@@ -11,7 +11,7 @@ public class IrisCompat {
     }
 
     public static boolean isShaderPackInUse() {
-        if (Services.PLATFORM.isModLoaded("iris")) {
+        if (Services.PLATFORM.isModLoaded("iris") || Services.PLATFORM.isModLoaded("oculus")) {
             return IrisApi.getInstance().isShaderPackInUse();
         }
         return false;
