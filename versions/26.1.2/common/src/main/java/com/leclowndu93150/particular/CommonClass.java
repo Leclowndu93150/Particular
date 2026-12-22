@@ -12,6 +12,7 @@ import com.leclowndu93150.particular.utils.FootstepDust;
 import com.leclowndu93150.particular.utils.Rainbow;
 import com.leclowndu93150.particular.utils.ScreenShake;
 import com.leclowndu93150.particular.utils.Tumbleweeds;
+import com.leclowndu93150.particular.utils.WetDrips;
 import com.leclowndu93150.baguettelib.util.BlockColorUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -431,6 +432,7 @@ public class CommonClass {
         ScreenShake.tick();
         if (world instanceof ClientLevel clientLevel) {
             ColdBreath.tick(clientLevel);
+            WetDrips.tick(clientLevel);
             FootstepDust.tick(clientLevel);
             Tumbleweeds.tick(clientLevel);
             Rainbow.tick(clientLevel);
@@ -583,6 +585,7 @@ public class CommonClass {
             ScreenShake.clear();
             TumbleweedParticle.reset();
             Rainbow.clear();
+            WetDrips.clear();
         }
     }
 
