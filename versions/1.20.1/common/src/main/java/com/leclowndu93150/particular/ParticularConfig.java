@@ -24,6 +24,7 @@ public class ParticularConfig {
 		public final ForgeConfigSpec.BooleanValue screenShake;
 		public final ForgeConfigSpec.BooleanValue leafSnow;
 		public final ForgeConfigSpec.BooleanValue coldBreath;
+		public final ForgeConfigSpec.BooleanValue wetDrips;
 		public final ForgeConfigSpec.BooleanValue footstepDust;
 		public final ForgeConfigSpec.BooleanValue pollen;
 		public final ForgeConfigSpec.BooleanValue spores;
@@ -83,6 +84,10 @@ public class ParticularConfig {
 
 		public final ForgeConfigSpec.BooleanValue coldBreathFirstPerson;
 		public final ForgeConfigSpec.BooleanValue coldBreathMobs;
+		public final ForgeConfigSpec.IntValue wetDripsDuration;
+		public final ForgeConfigSpec.DoubleValue wetDripsAmount;
+		public final ForgeConfigSpec.BooleanValue wetDripsMobs;
+		public final ForgeConfigSpec.BooleanValue wetDripsFirstPerson;
 		public final ForgeConfigSpec.DoubleValue pollenFrequency;
 		public final ForgeConfigSpec.DoubleValue sporeFrequency;
 		public final ForgeConfigSpec.DoubleValue mushroomSporeFrequency;
@@ -135,6 +140,7 @@ public class ParticularConfig {
 			screenShake = builder.comment("Enable camera shake for loud nearby sounds such as explosions and Warden roars").define("screenShake", true);
 			leafSnow = builder.comment("Enable snow falling off leaves that have snow on top or while it is snowing").define("leafSnow", true);
 			coldBreath = builder.comment("Enable visible breath from players and mobs in cold places").define("coldBreath", true);
+			wetDrips = builder.comment("Enable water dripping off players and mobs for a while after they leave water").define("wetDrips", true);
 			footstepDust = builder.comment("Enable dust kicked up when running or landing on loose ground such as sand, dirt, gravel and snow").define("footstepDust", true);
 			pollen = builder.comment("Enable pollen drifting off flowers during the day").define("pollen", true);
 			spores = builder.comment("Enable spores drifting off moss and mushrooms").define("spores", true);
@@ -257,6 +263,17 @@ public class ParticularConfig {
 					.define("firstPersonBreath", true);
 			coldBreathMobs = builder.comment("Whether mobs breathe visibly as well as players")
 					.define("mobBreath", true);
+			builder.pop();
+
+			builder.push("wetDripsSettings");
+			wetDripsDuration = builder.comment("How long drips last after leaving water, in seconds")
+					.defineInRange("dripDuration", 6, 1, 60);
+			wetDripsAmount = builder.comment("Multiplier for the number of drips")
+					.defineInRange("dripAmount", 1.0, 0.0, 3.0);
+			wetDripsMobs = builder.comment("Whether mobs drip as well as players")
+					.define("mobDrips", true);
+			wetDripsFirstPerson = builder.comment("Whether you see your own drips in first person")
+					.define("firstPersonDrips", false);
 			builder.pop();
 
 			builder.push("pollenAndSporeSettings");
@@ -382,6 +399,7 @@ public class ParticularConfig {
 	public static boolean screenShake() { return COMMON.screenShake.get(); }
 	public static boolean leafSnow() { return COMMON.leafSnow.get(); }
 	public static boolean coldBreath() { return COMMON.coldBreath.get(); }
+	public static boolean wetDrips() { return COMMON.wetDrips.get(); }
 	public static boolean footstepDust() { return COMMON.footstepDust.get(); }
 	public static boolean pollen() { return COMMON.pollen.get(); }
 	public static boolean spores() { return COMMON.spores.get(); }

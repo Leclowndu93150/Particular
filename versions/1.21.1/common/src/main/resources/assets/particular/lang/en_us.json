@@ -63,6 +63,9 @@
   "particular.configuration.coldBreath": "Cold Breath",
   "particular.configuration.coldBreath.tooltip": "Enable visible breath from players and mobs in cold places",
 
+  "particular.configuration.wetDrips": "Wet Drips",
+  "particular.configuration.wetDrips.tooltip": "Water drips off players and mobs for a while after they leave water",
+
   "particular.configuration.footstepDust": "Footstep Dust",
   "particular.configuration.footstepDust.tooltip": "Kick up dust when running or landing on loose ground such as sand, dirt, gravel and snow",
 
@@ -173,6 +176,21 @@
 
   "particular.configuration.mobBreath": "Mob Breath",
   "particular.configuration.mobBreath.tooltip": "Mobs breathe visibly as well as players\n\nUndead, golems and water creatures never do",
+
+  "particular.configuration.wetDripsSettings": "Wet Drips Settings",
+  "particular.configuration.wetDripsSettings.tooltip": "Configure who drips after leaving water, how much and for how long",
+
+  "particular.configuration.dripDuration": "Drip Duration",
+  "particular.configuration.dripDuration.tooltip": "How long drips last after leaving water, in seconds\n\nRange: 1 to 60",
+
+  "particular.configuration.dripAmount": "Drip Amount",
+  "particular.configuration.dripAmount.tooltip": "Multiplier for the number of drips\n\nRange: 0.0 to 3.0",
+
+  "particular.configuration.mobDrips": "Mob Drips",
+  "particular.configuration.mobDrips.tooltip": "Mobs drip as well as players",
+
+  "particular.configuration.firstPersonDrips": "First Person Drips",
+  "particular.configuration.firstPersonDrips.tooltip": "See your own drips in first person",
 
   "particular.configuration.pollenAndSporeSettings": "Pollen and Spore Settings",
   "particular.configuration.pollenAndSporeSettings.tooltip": "Configure how much pollen and how many spores are released",
